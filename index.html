@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="dr" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Smart Date Converter | تبدیل تاریخ | Kifayatullah Ahadi</title>
+    <meta name="title" content="Smart Date Converter | Kifayatullah Ahadi">
+    <meta name="description" content="Professional Solar (Shamsi), Gregorian (Miladi), and Hijri date converter. Developed by Kifayatullah Ahadi for Pashto, Dari, and English users.">
+    <meta name="keywords" content="Date Converter, Shamsi to Miladi, Hijri Converter, Kifayatullah Ahadi, Afghanistan Date Tool, تبدیل تاریخ, شمسی به میلادی">
+    <meta name="author" content="Kifayatullah Ahadi">
+    <link rel="canonical" href="https://kifayatahadi.github.io/date-converter/" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment-hijri@2.1.2/moment-hijri.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+        }
+
+        body { 
+            font-family: 'Vazirmatn', sans-serif; 
+            background-color: var(--bg-dark); 
+            background-image: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                              radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
+            color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        .full-page-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .main-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .lang-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #f1f5f9;
+        }
+
+        .lang-btn:hover { border-color: var(--primary); }
+
+        #langMenu {
+            display: none;
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 8px;
+            position: absolute;
+            top: 110%;
+            right: 0;
+            min-width: 140px;
+            z-index: 100;
+        }
+
+        .lang-option {
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .lang-option:hover { background: var(--primary); color: white; }
+
+        .btn-convert {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-convert:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        select, input {
+            background-color: #0f172a !important;
+            border: 1px solid #334155 !important;
+            color: #ffffff !important;
+        }
+        
+        .result-badge { 
+            background: rgba(99, 102, 241, 0.1); 
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 6px 16px; 
+            border-radius: 12px; 
+            font-weight: 800; 
+            color: #818cf8; 
+        }
+
+        .chevron-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            stroke: #64748b;
+        }
+        [dir="ltr"] .chevron-icon { right: 1rem; left: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="fixed top-6 right-6 z-[100]">
+        <div class="relative">
+            <button onclick="toggleLang()" class="lang-btn font-bold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span id="currentLangText">زبان</span>
+            </button>
+            <div id="langMenu" class="shadow-2xl">
+                <div class="lang-option" onclick="setLanguage('en')">English</div>
+                <div class="lang-option" onclick="setLanguage('ps')">پښتو</div>
+                <div class="lang-option" onclick="setLanguage('dr')">دری</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="full-page-container">
+        <main class="main-card p-8 md:p-16">
+            <h1 id="ui-title" class="text-3xl md:text-3xl text-center font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 mb-12">تبدیل تاریخ هوشمند</h1>
+            
+            <div class="space-y-10">
+                <div class="flex flex-col items-center">
+                    <label id="ui-type-label" class="text-slate-400 text-sm font-bold uppercase tracking-widest mb-4">نوع عملیات را انتخاب کنید</label>
+                    <div class="relative w-full max-w-2xl">
+                        <select id="convertType" onchange="syncInputFields()" class="w-full p-5 rounded-2xl text-center font-bold appearance-none cursor-pointer text-lg"></select>
+                        <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flex flex-col">
+                        <label id="ui-day-label" class="text-slate-400 text-xs font-bold mb-2 pr-2">روز</label>
+                        <select id="day" class="w-full p-4 rounded-xl text-center font-bold outline-none">
+                            <script>for(let i=1; i<=31; i++) document.write(`<option value="${i}">${i}</option>`)</script>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label id="ui-month-label" class="text-slate-400 text-xs font-bold mb-2 pr-2">ماه</label>
+                        <select id="month" class="w-full p-4 rounded-xl text-center font-bold outline-none"></select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label id="ui-year-label" class="text-slate-400 text-xs font-bold mb-2 pr-2">سال</label>
+                        <input type="number" id="year" value="1404" class="w-full p-4 rounded-xl text-center font-bold outline-none">
+                    </div>
+                </div>
+
+                <div class="flex justify-center pt-6">
+                    <button id="ui-btn-text" onclick="processConversion()" class="btn-convert px-16 py-5 rounded-2xl text-xl font-black shadow-xl active:scale-95">
+                        تبدیل تاریخ
+                    </button>
+                </div>
+
+                <div class="text-center pt-8 border-t border-slate-700/50">
+                    <a href="https://web.facebook.com/kifayat.ullah.ahadi.2025" target="_blank" class="text-slate-500 hover:text-indigo-400 transition-colors text-sm font-bold">
+                        Developed By <span class="font-black text-indigo-400">Kifayatullah Ahadi</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="resultModal" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="closeModal()" style="display: none;">
+        <div class="bg-[#1e293b] w-full max-w-md rounded-[2.5rem] overflow-hidden shadow-2xl relative border border-slate-700" onclick="event.stopPropagation()">
+            
+            <button onclick="closeModal()" class="absolute top-5 left-5 bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer z-[210]">
+                <span class="text-2xl font-bold leading-none">✕</span>
+            </button>
+
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 p-8 text-center text-white">
+                <p class="text-sm opacity-80 mb-1">نتیجه تبدیل</p>
+                <p id="topInfo" class="text-3xl font-black"></p>
+            </div>
+            <div class="p-8 space-y-6">
+                <div class="flex items-center justify-between"><div id="shLabel" class="font-bold text-slate-300"></div><div id="shBox" class="result-badge"></div></div>
+                <div class="flex items-center justify-between border-t border-slate-700/50 pt-5"><div id="miLabel" class="font-bold text-slate-300"></div><div id="miBox" class="result-badge"></div></div>
+                <div class="flex items-center justify-between border-t border-slate-700/50 pt-5"><div id="qaLabel" class="font-bold text-slate-300"></div><div id="qaBox" class="result-badge"></div></div>
+                
+                <div class="pt-6 mt-2 border-t border-dashed border-slate-700 text-center">
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest mb-1" id="ui-today-text">Today</p>
+                    <span id="currentDateTime" class="text-indigo-400 font-black"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                langName: "Language", name: "English", dir: "ltr", title: "Date Converter Pro", typeLabel: "Conversion Type",
+                day: "Day", month: "Month", year: "Year", btn: "Convert Now", today: "System Date",
+                solarMonths: ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"],
+                gregMonths: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                hijriMonths: ["Muharram", "Safar", "Rabi' I", "Rabi' II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"],
+                types: { s2mq: "Solar to Gregorian/Hijri", m2sq: "Gregorian to Solar/Hijri", q2sm: "Hijri to Solar/Gregorian", b2mq: "Zodiac to Gregorian/Hijri" }
+            },
+            ps: {
+                langName: "ژبه", name: "پښتو", dir: "rtl", title: "د نېټې بدلولو ځیرک سیستم", typeLabel: "د عملیاتو ډول",
+                day: "ورځ", month: "میاشت", year: "کال", btn: "د نېټې بدلول", today: "د نن ورځې نېټه",
+                solarMonths: ["وری", "غويی", "غبرګولی", "چنګاښ", "زمری", "وږی", "تله", "لړم", "لیندۍ", "مرغومی", "سلواغه", "کب"],
+                gregMonths: ["جنوري", "فبروري", "مارچ", "اپریل", "می", "جون", "جولای", "اګسټ", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
+                hijriMonths: ["محرم", "صفر", "ربیع الاول", "ربیع الثاني", "جمادي الاول", "جمادي الثاني", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعده", "ذوالحجه"],
+                types: { s2mq: "لمریز میلادي او قمري ته", m2sq: "میلادي لمریز او قمري ته", q2sm: "قمري لمریز او میلادي ته", b2mq: "برج میلادي او قمري ته" }
+            },
+            dr: {
+                langName: "زبان", name: "دری", dir: "rtl", title: "سیستم هوشمند تبدیلی تاریخ", typeLabel: "نوع عملیات",
+                day: "روز", month: "ماه", year: "سال", btn: "تبدیل تاریخ", today: "تاریخ امروز",
+                solarMonths: ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+                gregMonths: ["جنوری", "فبروری", "مارچ", "اپریل", "می", "جون", "جولای", "اگست", "سپتمبر", "اُکتوبر", "نومبر", "دسمبر"],
+                hijriMonths: ["محرم", "صفر", "ربیع الاول", "ربیع الثانی", "جمادی الاول", "جمادی الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعده", "ذوالحجه"],
+                types: { s2mq: "شمسی به میلادی و قمری", m2sq: "میلادی به شمسی و قمری", q2sm: "قمری به شمسی و میلادی", b2mq: "برجی به میلادی و قمری" }
+            }
+        };
+
+        let currentLang = 'dr';
+
+        function syncInputFields() {
+            const type = document.getElementById('convertType').value;
+            const yearInput = document.getElementById('year');
+            const currentYear = parseInt(yearInput.value);
+            const t = translations[currentLang];
+            const monthSelect = document.getElementById('month');
+            
+            if (type === 'm2sq' && currentYear < 1600) yearInput.value = currentYear + 621;
+            else if ((type === 's2mq' || type === 'b2mq') && currentYear > 1600) yearInput.value = currentYear - 621;
+
+            let months = (type === 'm2sq') ? t.gregMonths : (type === 'q2sm' ? t.hijriMonths : t.solarMonths);
+            monthSelect.innerHTML = '';
+            months.forEach((m, i) => monthSelect.options[monthSelect.options.length] = new Option(m, i + 1));
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            document.documentElement.lang = lang;
+            document.documentElement.dir = t.dir;
+            document.getElementById('currentLangText').innerText = t.langName;
+            document.getElementById('ui-title').innerText = t.title;
+            document.getElementById('ui-type-label').innerText = t.typeLabel;
+            document.getElementById('ui-day-label').innerText = t.day;
+            document.getElementById('ui-month-label').innerText = t.month;
+            document.getElementById('ui-year-label').innerText = t.year;
+            document.getElementById('ui-btn-text').innerText = t.btn;
+            document.getElementById('ui-today-text').innerText = t.today;
+
+            const typeSelect = document.getElementById('convertType');
+            const currentVal = typeSelect.value || 's2mq';
+            typeSelect.innerHTML = '';
+            for (let key in t.types) typeSelect.options[typeSelect.options.length] = new Option(t.types[key], key);
+            typeSelect.value = currentVal;
+
+            syncInputFields();
+            document.getElementById('langMenu').style.display = 'none';
+        }
+
+        function toggleLang() {
+            const menu = document.getElementById('langMenu');
+            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function processConversion() {
+            const d = parseInt(document.getElementById('day').value);
+            const m = parseInt(document.getElementById('month').value);
+            const y = parseInt(document.getElementById('year').value);
+            const type = document.getElementById('convertType').value;
+            const t = translations[currentLang];
+
+            let gy, gm, gd, jy, jm, jd;
+            if(type === 's2mq' || type === 'b2mq') {
+                const res = jalaali.toGregorian(y, m, d);
+                gy = res.gy; gm = res.gm; gd = res.gd;
+                jy = y; jm = m; jd = d;
+            } else {
+                const res = jalaali.toJalaali(y, m, d);
+                jy = res.jy; jm = res.jm; jd = res.jd;
+                gy = y; gm = m; gd = d;
+            }
+
+            const mDate = moment(`${gy}-${gm}-${gd}`, "YYYY-M-D");
+            const hDate = moment(`${gy}-${gm}-${gd}`, "YYYY-M-D");
+
+            document.getElementById('shLabel').innerText = `${jd} ${t.solarMonths[jm-1]}`;
+            document.getElementById('shBox').innerText = `${jy}/${jm}/${jd}`;
+            document.getElementById('miLabel').innerText = mDate.format("D MMMM YYYY");
+            document.getElementById('miBox').innerText = mDate.format("YYYY/M/D");
+            document.getElementById('qaLabel').innerText = hDate.format("iD iMMMM iYYYY");
+            document.getElementById('qaBox').innerText = hDate.format("iYYYY/iM/iD");
+            document.getElementById('topInfo').innerText = `${jy}/${jm}/${jd}`;
+            document.getElementById('currentDateTime').innerText = moment().format('YYYY / MM / DD');
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('resultModal').style.display = 'none'; }
+        setLanguage('dr');
+    </script>
+</body>
+</html>
